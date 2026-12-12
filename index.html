@@ -732,9 +732,11 @@
 		        // assets (ASSET_REF is written by tools/release.sh), so every host serves identical, immutable bytes. A failing
 		        // host is skipped for the rest of the session; GitHub Pages is the last resort.
 		        const ASSET_REF = "8bf092d079474f59b984ab438f0a78d5b2dd0007";
-		        const PAGES_BASE = "https://reeyuki.github.io/frickbears3port/";
+		        const PAGES_BASE = "https://j3rry121.github.io/frickbears3port/";
+		        // Jerry's copy: GitHub raw goes first because some school networks block jsDelivr and reeyuki.github.io.
 		        const ASSET_BASES = ASSET_REF.charAt(0) === "_" ? [PAGES_BASE]
-		          : ["cdn", "fastly", "gcore", "testingcf", "quantil", "originfastly"].map(function (h) { return "https://" + h + ".jsdelivr.net/gh/reeyuki/frickbears3port@" + ASSET_REF + "/"; })
+		          : ["https://raw.githubusercontent.com/J3rry121/frickbears3port/" + ASSET_REF + "/"]
+		            .concat(["cdn", "fastly", "gcore", "testingcf", "quantil", "originfastly"].map(function (h) { return "https://" + h + ".jsdelivr.net/gh/j3rry121/frickbears3port@" + ASSET_REF + "/"; }))
 		            .concat([PAGES_BASE]);
 		        let assetIdx = 0;
 		        try { const sv = parseInt(sessionStorage.getItem("fb_host"), 10); if (sv >= 0 && sv < ASSET_BASES.length) assetIdx = sv; } catch (e) {}
@@ -753,6 +755,12 @@
 		          return u;
 		        };
 		        window.__fbBase = function () { return ASSET_BASE; };
+		        // GitHub raw sends text/plain, which browsers refuse to run as a script, so .js files come from this
+		        // GitHub Pages site instead (the Pages workflow keeps every .js file, even big ones).
+		        window.__fbJsUrl = function (rel) {
+		          if (ASSET_BASE.indexOf("raw.githubusercontent.com") < 0) return ASSET_BASE + rel;
+		          return PAGES_BASE + rel;
+		        };
 		        window.__fbNextHost = function () { nextHost(); };
 		        // Build choice: ?build=vm|yyc (page or parent URL), else the pick saved for this tab; otherwise the chooser is shown.
 		        // Test URLs with fb_at skip the chooser and use the VM build.
@@ -1288,6 +1296,7 @@
         locateFile: function (path, prefix) {
           const p = String(path).replace(/^\/+/, "");
           const normalized = window.__NORMALIZE_PATH__ ? window.__NORMALIZE_PATH__(p) : p;
+          if (/\.js$/.test(normalized) && window.__fbJsUrl) return window.__fbJsUrl(normalized);
           return window.__ASSET_BASE__ + normalized;
         },
         print: (function () {
@@ -2560,19 +2569,20 @@ window.__FB_YYC__ ? "eec14100bcfd4c9eb89046ee760209ac" : "74555623b185e032e2da2d
     </script>
     <script>
       (function () {
-        var BASE = "https://reeyuki.github.io/frickbears3port/";
+        var BASE = "https://j3rry121.github.io/frickbears3port/";
         var fbBase = function () { return window.__fbBase ? window.__fbBase() : BASE; };
+        var jsUrl = function (rel) { return window.__fbJsUrl ? window.__fbJsUrl(rel) : fbBase() + rel; };
         var REL_PAGE = "https://github.com/Reeyuki/frickbears3port/releases/latest", REL_API = "https://api.github.com/repos/Reeyuki/frickbears3port/releases/latest";
         function load() {
           var s = document.createElement("script");
           s.async = true;
-          var tries = 0, rel = (window.__FB_YYC__ ? "yyc/frickbears.js" : "runner.js"), src = fbBase() + rel;
+          var tries = 0, rel = (window.__FB_YYC__ ? "yyc/frickbears.js" : "runner.js"), src = jsUrl(rel);
           s.onerror = function () {
             if (++tries > 20) { try { window.__fbDlFail("runner script"); } catch (e) {} return; }
             // wait out hidden tabs (Safari aborts loads) and give a flaky connection / Pages publish time to recover
             setTimeout(function go() {
               if (document.hidden) return setTimeout(go, 1000);
-              var n = document.createElement("script"); n.async = true; n.onerror = s.onerror; if (window.__fbNextHost) window.__fbNextHost(); n.src = fbBase() + rel + (window.__fbNextHost ? "" : "?r=" + tries); s = n; document.body.appendChild(n);
+              var n = document.createElement("script"); n.async = true; n.onerror = s.onerror; if (window.__fbNextHost) window.__fbNextHost(); n.src = jsUrl(rel) + (window.__fbNextHost ? "" : "?r=" + tries); s = n; document.body.appendChild(n);
             }, Math.min(700 * tries, 5000));
           };
           s.src = src;
@@ -2580,7 +2590,7 @@ window.__FB_YYC__ ? "eec14100bcfd4c9eb89046ee760209ac" : "74555623b185e032e2da2d
             // the YYC build does not embed the extension JS (mod_fs.js: crash reporter, mods, URL params); without it the
             // first extension call killed the game on start, so load it first
             var ext = document.createElement("script");
-            ext.src = fbBase() + "yyc/mod_fs.js";
+            ext.src = jsUrl("yyc/mod_fs.js");
             ext.onload = ext.onerror = function () { document.body.appendChild(s); };
             document.body.appendChild(ext);
           } else document.body.appendChild(s);
@@ -3421,7 +3431,7 @@ document.getElementById("fbStart").addEventListener("click", function () {
   // Classic keeps its own save on its own page, so link straight to the editor there
   function classicLink() {
     if (/\/legacy\//.test(location.pathname)) return el("div");
-    var a = el("a", { href: "https://reeyuki.github.io/frickbears3port/legacy/index.html#save-editor", target: "_blank", rel: "noopener", text: "Open the Classic save editor" });
+    var a = el("a", { href: "https://j3rry121.github.io/frickbears3port/legacy/index.html#save-editor", target: "_blank", rel: "noopener", text: "Open the Classic save editor" });
     return el("p", { "class": "where cl" }, [document.createTextNode("Playing Classic? It has its own separate save. "), a]);
   }
   function build() {

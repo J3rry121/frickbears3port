@@ -25,7 +25,7 @@ jobs:
         run: |
           mkdir _site
           rsync -a --exclude .git --exclude .github --exclude _site ./ _site/
-          find _site -type f -size +5M -not -path '_site/legacy/*' -delete
+          find _site -type f -size +5M -not -path '_site/legacy/*' -not -name '*.js' -delete
           du -sh _site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
